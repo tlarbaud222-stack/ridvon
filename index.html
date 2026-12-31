@@ -137,6 +137,29 @@ h1 span{display:block;overflow:hidden;}h1 b{display:block;font-weight:inherit;an
 </section>
 
 <style>
+.ex{background:var(--carbon);color:var(--stone);height:320vh}
+.ex .pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.ex .tx{pointer-events:none;position:absolute;z-index:2;left:var(--g);top:50%;transform:translateY(-50%);width:min(31vw,440px)}
+.ex h2{font-size:clamp(38px,5.4vw,88px)}.ex h2 .ko{margin-top:.6em}
+.ex .tx p{margin-top:20px;color:#C9CEC8;max-width:24em}
+.ex canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.ex canvas:active{cursor:grabbing}
+.ex ul{position:absolute;inset:0;pointer-events:none;margin:0}
+.ex li{position:absolute;left:0;top:0;width:max-content;max-width:190px;font-size:15px;line-height:1.45;color:#C9CEC8;will-change:transform}
+.ex li b{display:block;font-size:clamp(16px,1.3vw,19px);font-weight:700;color:var(--stone)}
+.ex .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--lime);transform-origin:0 0;transform:scaleX(0)}
+@media(max-width:900px){.ex .tx{bottom:22px;top:84px;transform:none;width:auto;right:var(--g)}.ex h2{font-size:clamp(34px,10vw,64px)}.ex h2 .ko{margin-top:.35em;font-size:18px}.ex .tx p{position:absolute;left:0;bottom:0;margin:0;max-width:none;font-size:13px;line-height:1.5}.ex li{font-size:13px;max-width:150px}.ex li b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.ex{height:auto}.ex .pin{position:relative}}
+html:not(.cv) .ex,html:not(.cv) .ex .pin{height:auto;position:static;min-height:0;padding:40px var(--g)}html:not(.cv) .ex :is(.tx,.tx p,ul,li){position:static;transform:none;width:auto;max-width:none;margin-top:16px}html:not(.cv) .ex canvas{display:none}
+@media(max-width:900px) and (max-height:640px){.ex li{font-size:0}.ex .tx p{font-size:12px}.ex .tx{top:74px;bottom:12px}}
+</style>
+<section class="ex" id="flow01" aria-labelledby="exh">
+<div class="pin"><canvas id="exc" role="img" aria-label="러닝벨트가 본체, 안쪽 타공 패널, 뒤쪽 여밈, 앞면 홀, 회색 라인으로 분리되는 3D 분해도"></canvas>
+<div class="tx"><h2 id="exh">FLOW 01<span class="ko">러닝벨트, 부품 하나까지</span></h2><p>스크롤하면 벨트가 부품별로 나뉩니다. 좌우로 끌면 돌려볼 수 있습니다. 준비 중인 디자인이라 최종 제품과 다를 수 있습니다.</p></div>
+<ul id="exl"><li><b>뒤쪽 여밈</b>벨트 끝을 붙여 고정</li><li><b>안쪽 타공 패널</b>작은 구멍을 사선으로 배열</li><li><b>벨트 본체</b>지퍼와 버클이 없는 앞면</li><li><b>앞면 홀</b>한쪽에 자리한 삼각 부품</li><li><b>회색 라인 세 줄</b>앞면을 따라 흐르는 곡선</li></ul>
+<div class="bar" id="exb"></div></div>
+</section>
+
+<style>
 .col{background:var(--stone);padding-block:clamp(88px,11vw,180px) clamp(72px,9vw,140px)}
 .col .hd{display:grid;grid-template-columns:7fr 4fr;gap:28px 6vw;align-items:end}.col .hd p{max-width:27em}
 .line{margin-top:clamp(56px,7vw,112px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,3vw,44px) clamp(10px,1.2vw,20px)}
@@ -284,6 +307,72 @@ addEventListener("scroll",ask,{passive:true});addEventListener("resize",ask);pai
 
 /* 등장 애니메이션 */
 if(!calm&&"IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add("on");io.unobserve(e.target)}}),{rootMargin:"0px 0px -7% 0px"});document.documentElement.classList.add("js");$$(".r").forEach(e=>io.observe(e))}
+
+/* FLOW 01 분해도: 스크롤에 따라 부품이 분리되고, 좌우로 끌면 회전합니다 */
+{document.documentElement.classList.add("cv");const sec=$("#flow01"),cv=$("#exc"),cx=cv.getContext("2d"),lab=[...$("#exl").children],bar=$("#exb");
+const D=Math.PI/180,B=.72,TILT=22*D,H=.30,L=.17;
+// 부품: 띠(각도 a0~a1, 높이 y0~y1, 반지름 r). 90도가 정면, 270도가 뒤쪽
+const P=[
+ {n:"tab",win:[.16,.58],off:[.16,1.02,-.05]},{n:"panel",win:[.04,.44],off:[0,.56,-.05]},{n:"body",win:[0,.2],off:[0,0,0]},
+ {n:"hole",win:[.4,.74],off:[-.16,-.42,.42]},{n:"lines",win:[.52,.86],off:[.06,-.62,.34]}];
+const strips=[
+ {p:2,a0:-44,a1:224,y0:-L,y1:.06,r:.978,c:[196,236,62]},
+ {p:2,a0:-48,a1:228,y0:0,y1:H,r:1,c:[205,247,72],body:1},
+ {p:1,a0:226,a1:314,y0:.0,y1:H,r:.985,c:[172,208,44],dots:1},
+ {p:0,a0:276,a1:316,y0:.05,y1:H+.05,r:1.035,c:[205,247,72]},
+ {p:0,a0:278,a1:289,y0:.15,y1:H+.025,r:1.028,c:[34,38,36],patch:1},
+ {p:4,a0:63,a1:117,y0:.118,y1:.128,r:1.008,c:[164,170,168],flat:1},
+ {p:4,a0:60,a1:120,y0:.090,y1:.101,r:1.008,c:[164,170,168],flat:1},
+ {p:4,a0:56,a1:124,y0:.060,y1:.072,r:1.008,c:[164,170,168],flat:1}];
+const dots=[];for(let k=0;k<6;k++)for(let r=0;r<13;r++)for(let c=0;c<6;c++)dots.push([233+k*13.2+c*1.15+(r%2)*.57-r*.32+2,.035+(12-r)*.0192]);
+let W=0,Hh=0,S=0,ox=0,oy=0,drag=0,vel=0,prog=calm?1:0,q2=0;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;Hh=cv.clientHeight;cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);const m=W<=900;S=m?Math.min(W*.37,(Hh-(Hh<641?290:250))/2.9):Math.min(W*.235,Hh/3.6);ox=m?W*.5:W*.645;oy=m?Hh*.575:Hh*.52};
+const draw=()=>{q2=0;cx.clearRect(0,0,W,Hh);
+ const yaw=(-16+30*ease(prog))*D+drag,cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(TILT),st=Math.sin(TILT);
+ const e=P.map(p=>ease((prog-p.win[0])/(p.win[1]-p.win[0])));
+ const shift=.18*e[0];
+ const pt=(p,a,y,r)=>{const o=P[p].off,k=e[p],t=a*D;let x=r*Math.cos(t),z=r*B*Math.sin(t);x+=o[0]*k;z+=o[2]*k;y+=o[1]*k-shift;const X=x*cy+z*sy,Z=-x*sy+z*cy,d=Z*ct+y*st,s=S*(1+d*.1);return[ox+X*s,oy+(Z*st-y*ct)*s,d]};
+ const it=[];
+ for(const s of strips){const n=Math.max(4,Math.round((s.a1-s.a0)/3)),da=(s.a1-s.a0)/n;
+  for(let i=0;i<n;i++){const a=s.a0+i*da,b=a+da+.25,t0=s.flat?Math.min(1,Math.min(i,n-i)/5):1,t1=s.flat?Math.min(1,Math.min(i+1,n-i-1)/5):1,ym=(s.y0+s.y1)/2,h=(s.y1-s.y0)/2;
+   const q=[pt(s.p,a,ym+h*t0,s.r),pt(s.p,b,ym+h*t1,s.r),pt(s.p,b,ym-h*t1,s.r),pt(s.p,a,ym-h*t0,s.r)],m=(a+da/2)*D;
+   let nx=Math.cos(m)*B,nz=Math.sin(m);const nl=Math.hypot(nx,nz);nx/=nl;nz/=nl;const NX=nx*cy+nz*sy,NZ=-nx*sy+nz*cy,out=NZ*ct>0;
+   const l=out?.74+.3*Math.max(0,NZ*.8-NX*.35):.6+.22*Math.max(0,-NZ*.7+NX*.3);
+   if(s.patch&&(out||e[0]<.04))continue;it.push({d:s.patch?2*Math.max(pt(0,a-3.2,H+.05,1.035)[2],pt(0,b+3.2,H+.05,1.035)[2])+.021:q[0][2]+q[1][2]+(s.flat?.24:0)+(s.body?.01:0)+(out?0:-.02),q,s,l,out,a,b})}}
+ const H0=117.5,hy=.2,tri=[];for(let i=0;i<30;i++){const t=i/30*Math.PI*2+Math.PI/2,r=.043*(1+.2*Math.cos(3*(t-Math.PI/2)));tri.push([Math.cos(t)*r,Math.sin(t)*r])}
+ const hc=pt(3,H0,hy,1.02);it.push({d:hc[2]*2+.3,hole:1});
+ it.sort((a,b)=>a.d-b.d);
+ const poly=q=>{cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath()};
+ for(const i of it){
+  if(i.hole){const m=(u,v,r)=>pt(3,H0-u/D/.92,hy+v,r);
+   cx.fillStyle="#3b413e";poly(tri.map(([u,v])=>m(u*1.1,v*1.1-.004,1.008)));cx.fill();cx.fillStyle="#9aa19e";poly(tri.map(([u,v])=>m(u*.92,v*.92,1.022)));cx.fill();
+   const c=[];for(let k=0;k<20;k++)c.push(m(Math.cos(k/20*6.283)*.021,Math.sin(k/20*6.283)*.021-.004,1.026));cx.fillStyle="#c5cac7";poly(c);cx.fill();cx.strokeStyle="#2b302d";cx.lineWidth=Math.max(1,S*.007);
+   for(const[u,v]of[[.013,0],[0,.013]]){const g=m(-u,-v-.004,1.028),k=m(u,v-.004,1.028);cx.beginPath();cx.moveTo(g[0],g[1]);cx.lineTo(k[0],k[1]);cx.stroke()}continue}
+  const c=i.s.c.map(v=>Math.min(255,v*(i.s.flat?1:i.l))|0),f=`rgb(${c})`;if(i.s.patch)cx.globalAlpha=Math.min(1,(e[0]-.04)*6);poly(i.q);cx.fillStyle=f;cx.fill();cx.strokeStyle=f;cx.lineWidth=.6;cx.stroke();
+  if(!i.s.flat&&!i.s.patch){cx.strokeStyle="rgba(244,255,190,.55)";cx.lineWidth=Math.max(1,S*.008);cx.beginPath();cx.moveTo(i.q[0][0],i.q[0][1]);cx.lineTo(i.q[1][0],i.q[1][1]);cx.stroke()}
+  if(i.s.patch){cx.fillStyle="rgba(255,255,255,.2)";for(let u=0;u<3;u++)for(let v=0;v<5;v++){const k=pt(0,i.a+(u+.5)*(i.b-i.a)/3,.165+v*.034,1.026);cx.fillRect(k[0],k[1],S*.008,S*.008)}cx.globalAlpha=1}
+  if(i.s.body&&i.out){cx.strokeStyle="rgba(70,92,14,.5)";cx.lineWidth=Math.max(.8,S*.005);cx.setLineDash([S*.012,S*.01]);for(const y of[.018,.03]){const g=pt(2,i.a,y,1.002),k=pt(2,i.b,y,1.002);cx.beginPath();cx.moveTo(g[0],g[1]);cx.lineTo(k[0],k[1]);cx.stroke()}cx.setLineDash([]);
+   cx.strokeStyle="rgba(40,56,6,.5)";cx.lineWidth=Math.max(1,S*.012);cx.beginPath();cx.moveTo(i.q[3][0],i.q[3][1]);cx.lineTo(i.q[2][0],i.q[2][1]);cx.stroke();
+   for(const z of[42,138])if(z>=i.a&&z<i.b-.25){const g=pt(2,z,H,1.003),k=pt(2,z,0,1.003);cx.strokeStyle="rgba(70,92,14,.4)";cx.lineWidth=Math.max(1,S*.007);cx.beginPath();cx.moveTo(g[0],g[1]);cx.lineTo(k[0],k[1]);cx.stroke()}}
+  if(i.s.dots){cx.fillStyle=i.out?"rgba(40,56,6,.55)":"rgba(18,26,23,.78)";const r=S*.0062;cx.beginPath();for(const[a,y]of dots)if(a>=i.a&&a<i.b-.25){const k=pt(1,a,y,.984);cx.moveTo(k[0]+r,k[1]);cx.arc(k[0],k[1],r,0,7)}cx.fill()}}
+ // 이름표와 지시선
+ const m=W<=900,g=m?20:0,A=[pt(0,292,.2,1.03),pt(1,250,.16,.985),m?pt(2,90,H-.02,1):pt(2,20,.12,1),pt(3,H0+3.4,hy-.045,1.03),pt(4,62,.09,1.01)];
+ const T=m?[[1,-.36],[-1,-.42],[1,-.3],[-1,.42],[1,.42]]:[[1,-.12],[-1,-.36],[1,.5],[-1,.34],[1,.3]];
+ const near=1-ease((Math.abs(drag)-.3)/.35);
+ lab.forEach((b,i)=>{const w=b.offsetWidth,h=b.offsetHeight,[s,dy]=T[i],o=near*(i==2?ease((prog-.3)/.25):ease((e[i]-.45)/.5));
+  let x=s>0?Math.min(W-w-Math.max(g,16),ox+S*(m?.42:1.12)):(m?g:ox-S*1.2-w*.35),y=A[i][1]+dy*S-h/2;
+  if(m&&s<0)x=g;if(m&&i==2){x=ox-w/2;y=A[2][1]-h-S*.12}y=Math.max(84,Math.min(Hh-h-(m?78:24),y));b.style.transform=`translate(${x|0}px,${y|0}px)`;b.style.opacity=o;
+  if(o>.02){const ex=x+(s>0?0:w*.5),ey=y>A[i][1]?y-4:y+h+4;cx.globalAlpha=o;cx.strokeStyle=cx.fillStyle="#F4F3EE";cx.lineWidth=1.25;cx.beginPath();cx.moveTo(A[i][0],A[i][1]);cx.lineTo(s>0?x+14:ex,ey);cx.stroke();cx.beginPath();cx.arc(A[i][0],A[i][1],3.5,0,7);cx.fill();cx.globalAlpha=1}});
+ bar.style.transform=`scaleX(${prog})`;
+ if(down===null){if(Math.abs(vel)>.0004){drag+=vel;vel*=.94;req();back=performance.now()}else if(drag){if(performance.now()-back>1100){drag=Math.atan2(Math.sin(drag),Math.cos(drag));drag=calm||Math.abs(drag)<.002?0:drag*.93}req()}}};
+let down=null,back=0;const req=()=>q2||(q2=requestAnimationFrame(draw));
+const onS=()=>{if(calm)return;const r=sec.getBoundingClientRect(),h=innerHeight;if(r.bottom<-50||r.top>h+50)return;const p=Math.min(1,Math.max(0,-r.top/(r.height-h)*1.12));if(p!==prog){prog=p;req()}};
+cv.addEventListener("pointerdown",v=>{down=v.clientX;vel=0;cv.setPointerCapture(v.pointerId)});
+cv.addEventListener("pointermove",v=>{if(down===null)return;vel=(v.clientX-down)*.006;drag+=vel;down=v.clientX;req()});
+for(const n of["pointerup","pointercancel"])cv.addEventListener(n,()=>{down=null;back=performance.now();req()});
+addEventListener("scroll",onS,{passive:true});new ResizeObserver(()=>{size();onS();req()}).observe(cv);
+document.fonts?.ready.then(req)}
 
 /* 출시 알림: 서버가 저장 성공을 응답했을 때만 완료를 표시합니다 */
 const f=$("#notify"),msg=$("#msg"),em=$("#email"),btn=$("#send");
