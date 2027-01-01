@@ -160,6 +160,24 @@ html:not(.cv) .ex,html:not(.cv) .ex .pin{height:auto;position:static;min-height:
 </section>
 
 <style>
+.ex.vx{background:var(--plate);color:var(--carbon);height:360vh}
+.vx .tx p,.vx li{color:var(--mute)}.vx li b{color:var(--carbon)}
+.vx h2{font-size:clamp(36px,4.9vw,80px)}
+.ex.vx canvas{top:64px;height:calc(100% - 64px)}.vx .bar{background:var(--forest)}
+.vx svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--carbon)}
+@media(max-width:900px){.vx h2{font-size:clamp(25px,8vw,56px);white-space:nowrap}.vx h2 br{display:none}.ex.vx li{max-width:104px;font-size:12px;line-height:1.35}.ex.vx li b{font-size:14px}}
+@media(max-width:900px) and (max-height:640px){.ex.vx li{font-size:0}}
+@media(prefers-reduced-motion:reduce){.ex.vx{height:auto}}
+html:not(.vg) .vx,html:not(.vg) .vx .pin{height:auto;position:static;min-height:0;padding:40px var(--g)}html:not(.vg) .vx :is(.tx,.tx p,ul,li){position:static;transform:none;width:auto;max-width:none;margin-top:16px}html:not(.vg) .vx :is(canvas,svg,.bar){display:none}
+</style>
+<section class="ex vx" id="running-vest" aria-labelledby="vxh">
+<div class="pin"><canvas id="vxc" role="img" aria-label="러닝베스트가 번지 코드, 지퍼 패널, 본체, 등판 쿠션, 육각 메쉬와 앞주머니로 분리되는 3D 분해도"></canvas><svg id="vxs" aria-hidden="true"></svg>
+<div class="tx"><h2 id="vxh">RUNNING<br> VEST<span class="ko">러닝베스트, 한 겹씩 열어보기</span></h2><p>스크롤하면 베스트가 겹겹이 나뉩니다. 좌우로 끌면 돌려볼 수 있습니다. 준비 중인 디자인이라 최종 제품과 다를 수 있습니다.</p></div>
+<ul id="vxl"><li><b>번지 코드</b>지그재그로 조이는 끈</li><li><b>스카프 자리</b>코드 아래에 끼워 고정</li><li><b>지퍼 패널</b>둥글게 열리는 앞면</li><li><b>본체</b>짐을 넣는 메인 공간</li><li><b>등판 쿠션</b>메쉬 위에 겹친 두 층</li><li><b>육각 메쉬</b>등과 공기가 만나는 면</li><li><b>앞주머니</b>물병과 휴대폰 자리</li></ul>
+<div class="bar" id="vxb"></div></div>
+</section>
+
+<style>
 .col{background:var(--stone);padding-block:clamp(88px,11vw,180px) clamp(72px,9vw,140px)}
 .col .hd{display:grid;grid-template-columns:7fr 4fr;gap:28px 6vw;align-items:end}.col .hd p{max-width:27em}
 .line{margin-top:clamp(56px,7vw,112px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,3vw,44px) clamp(10px,1.2vw,20px)}
@@ -373,6 +391,32 @@ cv.addEventListener("pointermove",v=>{if(down===null)return;vel=(v.clientX-down)
 for(const n of["pointerup","pointercancel"])cv.addEventListener(n,()=>{down=null;back=performance.now();req()});
 addEventListener("scroll",onS,{passive:true});new ResizeObserver(()=>{size();onS();req()}).observe(cv);
 document.fonts?.ready.then(req)}
+
+/* 러닝베스트 3D 분해도: 구간이 가까워질 때만 js/vest.js를 불러옵니다 */
+{const sec=$("#running-vest"),cv=$("#vxc"),lab=[...$("#vxl").children],bar=$("#vxb"),svg=$("#vxs"),root=document.documentElement;
+let v3=null,prog=calm?1:0,drag=0,vel=0,down=null,back=0,q=0,seen=false;
+const gl=(()=>{try{return!!document.createElement("canvas").getContext("webgl2")}catch{return false}})();
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),req=()=>q||(v3&&seen&&(q=requestAnimationFrame(tick)));
+const T=[[1,0],[-1,0],[1,0],[-1,0],[1,0],[-1,1],[1,1]];
+const onFrame=(pt,W,H,m)=>{const near=1-ease((Math.abs(drag)-.3)/.35),pad=m?20:0,L=[],cxx=m?W/2:W*.655;let out="";
+ const pos=lab.map((b,i)=>{const w=b.offsetWidth,h=b.offsetHeight,[s,low]=T[i],o=near*ease((pt[i][2]-.5)/.45);
+  const x=m?(s>0?W-w-14:14):(s>0?Math.min(W-w-32,cxx+H*.36):Math.max(W*.36,cxx-H*.36-w));return{x,y:m&&low?H-(H<641?66:80)-h:pt[i][1]-h/2+(low&&s<0?H*.07:0)-(m?30:10),w,h,s,o}});
+ for(const s of[1,-1]){const c=pos.filter(p=>p.s===s).sort((a,b)=>a.y-b.y);c.forEach((p,i)=>{p.y=Math.max(p.y,m?(H<641?134:150):84,i?c[i-1].y+c[i-1].h+10:0)});let lim=H-(m?(H<641?64:78):24);for(const p of c.reverse()){p.y=Math.min(p.y,lim-p.h);lim=p.y-10}}
+ pos.forEach((p,i)=>{lab[i].style.transform=`translate(${p.x|0}px,${p.y|0}px)`;lab[i].style.opacity=p.o;const a=pt[i],ly=p.y+11,ex=p.s>0?p.x-7:p.x+(lab[i].firstChild.offsetWidth&&p.w)+7,far=p.s>0?ex>a[0]:ex<a[0];
+  const bx=far?ex:p.x+p.w/2,by=far?ly:(a[1]<p.y?p.y-5:p.y+p.h+5);
+  out+=`<g opacity="${p.o.toFixed(3)}"><path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="currentColor" stroke-width="1.25"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5" fill="currentColor" stroke="#E6E6DD" stroke-width="1.25"/></g>`});
+ svg.innerHTML=out;bar.style.transform=`scaleX(${prog})`};
+const tick=t=>{q=0;if(down===null){if(Math.abs(vel)>.0004){drag+=vel;vel*=.94;back=t}else if(drag&&t-back>1100){drag=Math.atan2(Math.sin(drag),Math.cos(drag));drag=calm||Math.abs(drag)<.002?0:drag*.93}}
+ v3.draw(prog,drag,calm?null:t);if(!calm&&prog>.6||drag||vel>.0004)req()};
+const onS=()=>{if(calm)return;const r=sec.getBoundingClientRect(),h=innerHeight,p=Math.min(1,Math.max(0,-r.top/(r.height-h)*1.12));if(p!==prog){prog=p;req()}};
+if(gl){root.classList.add("vg");
+ const load=()=>import("./js/vest.js").then(m=>{v3=m.start(cv,{onFrame});new ResizeObserver(()=>{v3.size();onS();req()}).observe(cv);req()}).catch(()=>root.classList.remove("vg"));
+ let asked=false;new IntersectionObserver(es=>{const on=es.at(-1).isIntersecting;if(on&&!asked){asked=true;load()}},{rootMargin:"150% 0px"}).observe(sec);
+ new IntersectionObserver(es=>{seen=es.at(-1).isIntersecting;req()},{rootMargin:"10% 0px"}).observe(sec);
+ cv.addEventListener("pointerdown",e=>{down=e.clientX;vel=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",e=>{if(down===null)return;vel=(e.clientX-down)*.006;drag+=vel;down=e.clientX;req()});
+ for(const n of["pointerup","pointercancel"])cv.addEventListener(n,()=>{down=null;back=performance.now();req()});
+ addEventListener("scroll",onS,{passive:true})}}
 
 /* 출시 알림: 서버가 저장 성공을 응답했을 때만 완료를 표시합니다 */
 const f=$("#notify"),msg=$("#msg"),em=$("#email"),btn=$("#send");
