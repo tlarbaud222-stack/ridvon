@@ -17,6 +17,10 @@
       html, body { height: 100%; margin: 0; background: #121614; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
       body { overflow: hidden; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* Opened from the home screen, iOS counts 100% without the status bar and leaves that much empty below. --app-h is set by the script. */
+      html.full, html.full body, html.full #root { height: var(--app-h); }
+      html.full #root { flex: none; }
+      html.full [role="dialog"] { height: var(--app-h); bottom: auto; }
       [role="button"], [role="radio"], [role="tab"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
       [role="tablist"] [role="tab"] > div[dir] { flex-shrink: 0; }
       /* Korean breaks between words, never inside one; a long address may still break. */
@@ -46,8 +50,8 @@
     </script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("/ridvon/move/sw.js"); });</script>
   <link rel="preload" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
-<link rel="stylesheet" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/ridvon/move/_expo/static/css/web-f150ed69a74cb576f594b51ba06042dd.css" as="style">
-<link rel="stylesheet" href="/ridvon/move/_expo/static/css/web-f150ed69a74cb576f594b51ba06042dd.css"></head>
+<link rel="stylesheet" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/ridvon/move/_expo/static/css/web-86c48001de2bb528e2f39d81e31b4bb0.css" as="style">
+<link rel="stylesheet" href="/ridvon/move/_expo/static/css/web-86c48001de2bb528e2f39d81e31b4bb0.css"></head>
   <body>
     <noscript>이 앱을 쓰려면 JavaScript를 켜 주세요.</noscript>
     <div id="root"></div>
@@ -65,6 +69,15 @@
         }
         read();
         document.addEventListener("visibilitychange", function () { if (!document.hidden) read(); });
+        // On an iPhone's home screen the app always covers the whole screen, whatever height the page is told.
+        function fill() {
+          if (!navigator.standalone || !/iPhone/.test(navigator.userAgent)) return;
+          var tall = window.innerHeight >= window.innerWidth, h = tall ? Math.max(screen.width, screen.height) : window.innerHeight;
+          root.style.setProperty("--app-h", h + "px");
+          root.classList.add("full");
+        }
+        fill();
+        window.addEventListener("resize", fill);
         // With the keyboard up, the app is only as tall as what is left, so a field at the bottom stays in view.
         var view = window.visualViewport, app = document.getElementById("root");
         if (view) view.addEventListener("resize", function () {
@@ -74,6 +87,6 @@
         });
       })();
     </script>
-  <script src="/ridvon/move/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ridvon/move/_expo/static/js/web/__common-227f869aeba6408310b4155dbcc914f6.js" defer></script><script src="/ridvon/move/_expo/static/js/web/index-2a797b23e1a01bce2c1972ee1518996c.js" defer></script>
+  <script src="/ridvon/move/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ridvon/move/_expo/static/js/web/__common-952a6fa1d72e64fba3af93c5fe6f080d.js" defer></script><script src="/ridvon/move/_expo/static/js/web/index-b5e8a1cf7a86c776f14f0e1833d4d27e.js" defer></script>
 </body>
 </html>
