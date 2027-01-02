@@ -13,8 +13,9 @@ self.addEventListener("fetch", (e) => {
     return res;
   };
   if (e.request.mode === "navigate") e.respondWith(
+    // Always asks the server whether the page is still current: an old page names files of an old version.
     // An address only the app knows (one record, one challenge) is a 404 on the server: the app itself answers it.
-    fetch(e.request).then(async (res) => (res.ok ? keep(res) : (await caches.match("./")) || res)).catch(() => caches.match("./")),
+    fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(async (res) => (res.ok ? keep(res) : (await caches.match("./")) || res)).catch(() => caches.match("./")),
   );
   else if (/\/(_expo|assets|vendor)\//.test(url.pathname)) e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then(keep)));
 });

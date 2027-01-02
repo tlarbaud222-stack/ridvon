@@ -32,6 +32,18 @@
       html .text-sub { font-size: calc(14px * var(--ts, 1)); line-height: calc(21px * var(--ts, 1)); }
       html .text-cap { font-size: calc(13px * var(--ts, 1)); line-height: calc(18px * var(--ts, 1)); }
     </style>
+    <script>
+      // A page kept from before an update can ask for a file that is gone. Instead of an empty screen, fetch the current version once.
+      addEventListener("error", function (e) {
+        var el = e.target, src = el && (el.src || el.href);
+        if (!src || !/\/_expo\//.test(src) || !navigator.onLine) return;
+        try {
+          if (Date.now() - Number(sessionStorage.getItem("ridvon.fresh") || 0) < 15000) return;
+          sessionStorage.setItem("ridvon.fresh", String(Date.now()));
+        } catch (x) { return; }
+        location.reload();
+      }, true);
+    </script>
     <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("/ridvon/move/sw.js"); });</script>
   <link rel="preload" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
 <link rel="stylesheet" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/ridvon/move/_expo/static/css/web-f5b60f9c5d393d23a9fad733e94711f5.css" as="style">
@@ -62,6 +74,6 @@
         });
       })();
     </script>
-  <script src="/ridvon/move/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ridvon/move/_expo/static/js/web/__common-da01879dcb64a18af1faa55f7a5793a5.js" defer></script><script src="/ridvon/move/_expo/static/js/web/index-46dfffa2d85f9a24459b7e72b25086d4.js" defer></script>
+  <script src="/ridvon/move/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ridvon/move/_expo/static/js/web/__common-7d1b65567e3df64f87816570cf4e3711.js" defer></script><script src="/ridvon/move/_expo/static/js/web/index-614a85ed555d76b947f0e9a0d108ddf7.js" defer></script>
 </body>
 </html>
