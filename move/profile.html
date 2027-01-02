@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko" style="background:#121614">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>RIDVON MOVE</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="러닝과 등산을 GPS로 측정하고 챌린지 배지를 모으는 리드본 앱" />
+    <meta name="theme-color" content="#121614" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RIDVON MOVE" />
+    <link rel="manifest" href="/ridvon/move/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/ridvon/move/icon-180.png" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #121614; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      [role="button"], [role="radio"], [role="tab"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+      [role="tablist"] [role="tab"] > div[dir] { flex-shrink: 0; }
+      /* Korean breaks between words, never inside one; a long address may still break. */
+      #root [dir], [role="dialog"] [dir] { word-break: keep-all; overflow-wrap: anywhere; }
+      textarea, input { word-break: keep-all; }
+      :focus-visible { outline: 2px solid #c5f542; outline-offset: 2px; }
+      input:focus-visible, textarea:focus-visible { outline: 1px solid #adb5b0; outline-offset: 0; }
+      /* The type scale follows the phone's text size (--ts, set below). Same figures as tailwind.config.ts. */
+      html .text-title { font-size: calc(26px * var(--ts, 1)); line-height: calc(34px * var(--ts, 1)); }
+      html .text-section { font-size: calc(19px * var(--ts, 1)); line-height: calc(28px * var(--ts, 1)); }
+      html .text-item { font-size: calc(17px * var(--ts, 1)); line-height: calc(24px * var(--ts, 1)); }
+      html .text-body { font-size: calc(16px * var(--ts, 1)); line-height: calc(25px * var(--ts, 1)); }
+      html .text-sub { font-size: calc(14px * var(--ts, 1)); line-height: calc(21px * var(--ts, 1)); }
+      html .text-cap { font-size: calc(13px * var(--ts, 1)); line-height: calc(18px * var(--ts, 1)); }
+    </style>
+    <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("/ridvon/move/sw.js"); });</script>
+  <link rel="preload" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css" as="style">
+<link rel="stylesheet" href="/ridvon/move/_expo/static/css/native-tabs.module-78b0f59737571f455720970791a36bdd.css"><link rel="preload" href="/ridvon/move/_expo/static/css/web-f5b60f9c5d393d23a9fad733e94711f5.css" as="style">
+<link rel="stylesheet" href="/ridvon/move/_expo/static/css/web-f5b60f9c5d393d23a9fad733e94711f5.css"></head>
+  <body>
+    <noscript>이 앱을 쓰려면 JavaScript를 켜 주세요.</noscript>
+    <div id="root"></div>
+    <script>
+      // The phone's text size: iOS gives it through its own text style, other browsers through the default size.
+      (function () {
+        var root = document.documentElement;
+        function read() {
+          var probe = document.createElement("span"), ios = window.CSS && CSS.supports("font", "-apple-system-body");
+          probe.style.cssText = ios ? "font:-apple-system-body;position:absolute;visibility:hidden" : "font-size:medium;position:absolute;visibility:hidden";
+          document.body.appendChild(probe);
+          var size = parseFloat(getComputedStyle(probe).fontSize) / (ios ? 17 : 16);
+          probe.remove();
+          root.style.setProperty("--ts", String(Math.min(1.35, Math.max(0.9, size || 1))));
+        }
+        read();
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) read(); });
+        // With the keyboard up, the app is only as tall as what is left, so a field at the bottom stays in view.
+        var view = window.visualViewport, app = document.getElementById("root");
+        if (view) view.addEventListener("resize", function () {
+          var up = window.innerHeight - view.height > 120;
+          app.style.height = up ? view.height + "px" : "";
+          if (up) window.scrollTo(0, 0);
+        });
+      })();
+    </script>
+  <script src="/ridvon/move/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/ridvon/move/_expo/static/js/web/__common-da01879dcb64a18af1faa55f7a5793a5.js" defer></script><script src="/ridvon/move/_expo/static/js/web/index-46dfffa2d85f9a24459b7e72b25086d4.js" defer></script>
+</body>
+</html>
